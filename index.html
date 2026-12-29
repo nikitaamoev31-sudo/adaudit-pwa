@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AdAudit — рабочая панель</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADy0lEQVR4nO3cTU4UURSG4cI4Z0QcsQAZdVyOK2BsdBUQxq7A5RhmLsChm3DQhgi20HW/29T9eZ4xVV1JvzmnCug+O393tUCpN1tfAH0TEBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQFt49fP+60voY4z387xyv5O5+Jyt9l1VPJ26wuYxTAj5wkT6CSOz6X3IWQCVVA2XXpPZ89NdAVjpFBGQHVM25CAqpmzIQHVdHxDw9TmJrqaUR/UnyegCuZMZ88KS81cz2ICJf6XzsP9zYs/MAABlTiyjIvL3fDzyQpbbdVcGWnYHGQCrVC2ksaeQ/6YepT8bubhDIPNJCvsZVXuhQfr5oEV9py6j1FD7jIr7LAZnsCrsMIOUM/xrLBHpLOWgP6QThkrbFnUE5h9AkknNG9A0qlixoCkU9F090DqqWuiCdR4Ol8/36895Pp2V/86VpriN9GNp7MU1bO3eUPjr7CB6wmPrWLkCdR+OkulAjacQ2MG1EU6S9X5sVVDA66wXuoZw1BPYdJ5fYMEJJ2tjLDC1LOhvieQdDbXa0DSaUSXK0w97ehsAkmnNd0EJJ029bHC1NOs1ieQdBrXbkDS6UKjK0w9vWhuAkmnL81NoH9DubjcqadZzQX0hHQa12JA+2gMni60GNBi8PSj0YDohYCICIiIgIg094vEdnz68n3tIXc3H05xJS0zgQ4rqKf4qK4J6ICkg9kaEtBTeQFTNSSgR2q99/M0JCAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIi0tPHet5/W/1/oj8+Tvc5m1fWzQQqqKf4KI7XR0BJBxo6qQ4CygvQ0Om0HlCt915DJ9J6QDROQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEWg+o1nfUHXmeu5s6L3fkea5vd1VertZ5CrQe0FKjoVVnyBtadYb8vd+wnqWLgJasoYJjk4YKjk0K2LaepZeAltKGissra6i4vLIONq9nWZaz83dXW18DHetmAtEmAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREJHfwafnJkccNskAAAAASUVORK5CYII=">
+
+<meta name="theme-color" content="#0f172a">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--accent2:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{padding:14px 16px 6px;display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:8px}
+h1{font-size:19px;font-weight:700}
+main{padding:6px 12px 92px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin-bottom:8px;color:var(--accent)}
+.card h2.violet{color:var(--accent2)}
+label{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+input,textarea,select{width:100%;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px;font-size:14px;margin-top:4px;font-family:inherit}
+textarea{min-height:64px;field-sizing:content;resize:vertical;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btn{background:var(--accent);color:#04121f;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;margin-top:12px;cursor:pointer}
+.btn.ghost{background:#0b1220;color:var(--accent);border:1px solid var(--line)}
+.del{background:none;border:1px solid var(--line);color:#f87171;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;float:right}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.entry b{font-size:15px}
+.meta{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.entry .row{font-size:13px;margin-top:4px;line-height:1.4}
+.entry .row span{color:var(--muted)}
+.entry a{color:var(--accent);word-break:break-all}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16213a;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 2px 8px;font-size:11px;cursor:pointer}
+nav button.active{color:var(--accent)}
+nav .ic{display:block;font-size:18px;margin-bottom:3px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+.tag{display:inline-block;background:#0b1220;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--muted);margin:2px 4px 2px 0}
+ul{padding-left:18px;font-size:13px;line-height:1.6}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}
+.saved{font-size:11px;color:var(--accent);margin-top:6px;height:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADy0lEQVR4nO3cTU4UURSG4cI4Z0QcsQAZdVyOK2BsdBUQxq7A5RhmLsChm3DQhgi20HW/29T9eZ4xVV1JvzmnCug+O393tUCpN1tfAH0TEBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQFt49fP+60voY4z387xyv5O5+Jyt9l1VPJ26wuYxTAj5wkT6CSOz6X3IWQCVVA2XXpPZ89NdAVjpFBGQHVM25CAqpmzIQHVdHxDw9TmJrqaUR/UnyegCuZMZ88KS81cz2ICJf6XzsP9zYs/MAABlTiyjIvL3fDzyQpbbdVcGWnYHGQCrVC2ksaeQ/6YepT8bubhDIPNJCvsZVXuhQfr5oEV9py6j1FD7jIr7LAZnsCrsMIOUM/xrLBHpLOWgP6QThkrbFnUE5h9AkknNG9A0qlixoCkU9F090DqqWuiCdR4Ol8/36895Pp2V/86VpriN9GNp7MU1bO3eUPjr7CB6wmPrWLkCdR+OkulAjacQ2MG1EU6S9X5sVVDA66wXuoZw1BPYdJ5fYMEJJ2tjLDC1LOhvieQdDbXa0DSaUSXK0w97ehsAkmnNd0EJJ029bHC1NOs1ieQdBrXbkDS6UKjK0w9vWhuAkmnL81NoH9DubjcqadZzQX0hHQa12JA+2gMni60GNBi8PSj0YDohYCICIiIgIg094vEdnz68n3tIXc3H05xJS0zgQ4rqKf4qK4J6ICkg9kaEtBTeQFTNSSgR2q99/M0JCAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIi0tPHet5/W/1/oj8+Tvc5m1fWzQQqqKf4KI7XR0BJBxo6qQ4CygvQ0Om0HlCt915DJ9J6QDROQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEWg+o1nfUHXmeu5s6L3fkea5vd1VertZ5CrQe0FKjoVVnyBtadYb8vd+wnqWLgJasoYJjk4YKjk0K2LaepZeAltKGissra6i4vLIONq9nWZaz83dXW18DHetmAtEmAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREJHfwafnJkccNskAAAAASUVORK5CYII=" alt="">
+  <h1>AdAudit</h1>
+</header>
+
+<main>
+
+<!-- ЭКРАН 1: АУДИТ -->
+<section id="s-audit" class="screen active">
+  <div class="card">
+    <h2>Новый крео в аудит</h2>
+    <div class="grid">
+      <div><label>Название / ID</label><input id="f-name" placeholder="крео #12 — niche brand"></div>
+      <div><label>Начало ротации</label><input id="f-start" type="date"></div>
+    </div>
+    <div class="grid">
+      <div><label>Язык / гео-признак</label><input id="f-lang" placeholder="EN, US"></div>
+      <div><label>Оффер</label><input id="f-offer" placeholder="что рекламируют"></div>
+    </div>
+    <label>ЦА по косвенным признакам</label>
+    <input id="f-aud" placeholder="визуал: кто в кадре; язык; оффер → кто смотрит">
+    <label>Визуал (кратко)</label>
+    <input id="f-visual" placeholder="UGC, скрин, динамическая графика...">
+    <div class="grid">
+      <div><label>Hook (первые 2–3 сек)</label><input id="f-hook" placeholder="боль / цифра / вопрос"></div>
+      <div><label>CTA</label><input id="f-cta" placeholder="призыв"></div>
+    </div>
+    <label>Ссылка на объявление</label>
+    <input id="f-link" type="url" placeholder="https://www.facebook.com/ads/library/...">
+    <label>Примечание</label>
+    <input id="f-notes" placeholder="почему живёт, что усилен">
+    <button class="btn" id="addBtn">Добавить в аудит</button>
+    <p class="hint">Данные хранятся на устройстве (localStorage), работают офлайн.</p>
+  </div>
+
+  <div class="card">
+    <h2>Аудит: активные крео</h2>
+    <p class="hint">«В ротации (дней)» считается от даты начала в Ad Library: долгий показ косвенно говорит об эффективности, но расход и продажи библиотека не показывает.</p>
+    <div id="auditList"><div class="empty">Пока пусто — добавь первый крео из Facebook Ad Library</div></div>
+  </div>
+</section>
+
+<!-- ЭКРАН 2: ПАТТЕРНЫ -->
+<section id="s-patterns" class="screen">
+  <div class="card">
+    <h2>3 паттерна топовых крео</h2>
+    <p class="hint">Заполняй после аудита всех 10: что повторяется у тех, кто живёт дольше всего. Ниже выводы по 10 объявлениям на 29.12.2026.</p>
+    <label>Паттерн №1 — цифра</label>
+    <textarea id="p1">Маленький вход, большая цифра. $5 против $500, $777, 1000 вращений. Цифра занимает центр кадра: №4, 6, 8, 9.</textarea>
+    <label>Паттерн №2 — без риска</label>
+    <textarea id="p2">Снятие страха проигрыша. Safety net, No Sweat, Loss Insurance, play for free: №4, 5, 8, 10.</textarea>
+    <label>Паттерн №3 — человек</label>
+    <textarea id="p3">Человек в кадре. Лицо или фигура дают доверие и эмоцию: №1, 2, 5, 6, 7, 10.</textarea>
+    <div class="saved" id="savedPat">Сохранено автоматически</div>
+  </div>
+</section>
+
+<!-- ЭКРАН 3: КРЕАТИВЫ -->
+<section id="s-creo" class="screen">
+  <div class="card">
+    <h2 class="violet">Крео №1 — адаптация лучшего</h2>
+    <label>Концепция (угол подачи)</label>
+    <textarea id="c1-concept">Берём паттерны 1 и 2 (цифра и снятие риска) и доводим до предела: риск равен нулю. Условия написаны крупно, в самом купоне, а не мелким текстом.</textarea>
+    <label>Hook (первые 2–3 сек)</label>
+    <textarea id="c1-hook">Bet $0. Lose $0.</textarea>
+    <label>Визуал</label>
+    <textarea id="c1-visual">Купон ставки на жёлтом фоне: 50 coins, депозит None, Real money at risk $0.00. Конкуренты используют тёмный фон.</textarea>
+    <label>Primary text (черновик)</label>
+    <textarea id="c1-text">No deposit. No prizes. Just 1,000 practice coins and made-up teams, so you can see what odds are worth.</textarea>
+    <label>Headline</label>
+    <input id="c1-head" value="Practice odds for $0">
+    <label>CTA-кнопка</label>
+    <input id="c1-cta" value="Learn More">
+  </div>
+
+  <div class="card">
+    <h2 class="violet">Крео №2 — незанятая ниша (дыра)</h2>
+    <label>Дыра у конкурентов</label>
+    <textarea id="c2-hole">В тексте и на обложках 10 объявлений нигде не объясняется, что значит −110 и как часто нужно выигрывать, чтобы не терять деньги.</textarea>
+    <label>Концепция</label>
+    <textarea id="c2-concept">Обучение вместо бонуса. Аудитория: те, кто смотрит спорт, но не понимает коэффициенты.</textarea>
+    <label>Hook</label>
+    <textarea id="c2-hook">−110. How often must this bet win just to break even?</textarea>
+    <label>Визуал и текст</label>
+    <textarea id="c2-visual">Статика в виде вопроса с тремя ответами: 48%, 50%, 52.4%. Primary text: At −110, a coin flip loses money over time. Four short lessons show you why.</textarea>
+    <label>Headline</label>
+    <input id="c2-head" value="Learn odds in 4 lessons">
+    <label>CTA-кнопка</label>
+    <input id="c2-cta" value="Learn More">
+    <div class="saved" id="savedCreo">Сохранено автоматически</div>
+  </div>
+</section>
+
+<!-- ЭКРАН 4: РАЗВЕРТЫВАНИЕ -->
+<section id="s-help" class="screen">
+  <div class="card">
+    <h2>Как установить на Android</h2>
+    <ul>
+      <li>Открой сайт приложения в Chrome на Android (нужен HTTPS — localhost тоже подходит).</li>
+      <li>Меню (⋮) → «Добавить на главный экран» / «Установить приложение».</li>
+      <li>Иконка появится на рабочем столе, приложение откроется полноэкранно (standalone).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Продукт из креативов</h2>
+    <p class="hint">Halftime Lab: бесплатный тренажёр коэффициентов на виртуальных монетах, без депозитов и призов.</p>
+    <a class="btn" style="display:inline-block;text-decoration:none" href="halftime/">Открыть Halftime Lab</a>
+  </div>
+  <div class="card">
+    <h2>Что внутри</h2>
+    <span class="tag">index.html</span><span class="tag">manifest.json</span><span class="tag">sw.js</span><span class="tag">icon-192.png</span><span class="tag">icon-512.png</span>
+    <p class="hint">Service worker кеширует файлы: приложение работает офлайн, данные аудита и заметки хранятся в localStorage на устройстве.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button data-target="s-audit" class="active"><span class="ic">📋</span>Аудит</button>
+  <button data-target="s-patterns"><span class="ic">🔎</span>Паттерны</button>
+  <button data-target="s-creo"><span class="ic">🎨</span>Креативы</button>
+  <button data-target="s-help"><span class="ic">📱</span>Установка</button>
+</nav>
+
+<script>
+const $ = s => document.querySelector(s);
+
+function nav(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => nav(b.dataset.target)));
+
+/* ---------- аудит ---------- */
+const KEY = 'adaudit_creo';
+let data = [];
+const SEED = [{"name": "№1 Fanatics Sports", "start": "2026-08-28", "lang": "EN, US", "offer": "Беттинг", "aud": "Болельщики NFL, которые уже ставят и ценят лояльность", "visual": "Видео 15 с, фанатская атмосфера NFL. Награды за каждую ставку", "hook": "Rewarding you, the fans", "cta": "Download", "link": "https://www.facebook.com/ads/library/?id=1418789836766502", "notes": ""}, {"name": "№2 DraftKings Sports", "start": "2026-09-03", "lang": "EN, US", "offer": "Беттинг", "aud": "Действующие клиенты, сезон футбола", "visual": "Мужчина на зелёном фоне. Инструмент контроля игры My Stat Sheet", "hook": "Take control of your play", "cta": "Learn More", "link": "https://www.facebook.com/ads/library/?id=895497453413935", "notes": ""}, {"name": "№3 Covers", "start": "2026-09-09", "lang": "EN, US", "offer": "Беттинг", "aud": "Аналитичные игроки, сравнивают прогнозы", "visual": "Видео 28 с с экраном приложения, прогнозы NFL", "hook": "Make It Count", "cta": "Install Now", "link": "https://www.facebook.com/ads/library/?id=1027398790113380", "notes": ""}, {"name": "№4 betJACK Promos", "start": "2026-10-21", "lang": "EN, US", "offer": "Беттинг", "aud": "Новички, которые боятся проиграть первую ставку", "visual": "$777 крупно на чёрном, мяч. «Safety net» на первую ставку", "hook": "First bet safety net", "cta": "See Details", "link": "https://www.facebook.com/ads/library/?id=4671881739701559", "notes": ""}, {"name": "№5 Chumba Casino", "start": "2026-10-22", "lang": "EN, US", "offer": "Социальное казино", "aud": "Любители казино-атмосферы без депозита", "visual": "Девушка-дилер и слот. Живые игры, «play for free»", "hook": "Play for free", "cta": "Play Game", "link": "https://www.facebook.com/ads/library/?id=902752409473154", "notes": ""}, {"name": "№6 Bally Bet Sportsbook", "start": "2026-10-27", "lang": "EN, US", "offer": "Беттинг", "aud": "Фанаты баскетбола, охотники за бонусами", "visual": "Баскетболист на красном. До $500 при выигрыше первой ставки, промокод", "hook": "Win Big on Your First Bet", "cta": "Install Now", "link": "https://www.facebook.com/ads/library/?id=1094183720109422", "notes": ""}, {"name": "№7 SpinQuest Casino", "start": "2026-10-30", "lang": "EN, US", "offer": "Социальное казино", "aud": "Казуальные игроки в слоты, с телефона", "visual": "Радостная девушка и монеты. «No downloads. No stress»", "hook": "No downloads. No stress", "cta": "Play Game", "link": "https://www.facebook.com/ads/library/?id=1433660055630290", "notes": ""}, {"name": "№8 Hard Rock Bet", "start": "2026-11-17", "lang": "EN, US", "offer": "Беттинг", "aud": "Новые игроки из Флориды", "visual": "Неоновый закат, «Only in Florida». Ставка $5, до $500 No Sweat Bets", "hook": "Bet $5, get up to $500", "cta": "Нет данных", "link": "https://www.facebook.com/ads/library/?id=1143725568185540", "notes": ""}, {"name": "№9 FanDuel Casino", "start": "2026-12-01", "lang": "EN, US", "offer": "Онлайн-казино", "aud": "Новые игроки в слоты, охотники за бонусами", "visual": "Фиолетовый фон, подарки. 1000 вращений и $25", "hook": "1000 Bonus Spins plus $25", "cta": "Sign Up", "link": "https://www.facebook.com/ads/library/?id=1122149943919559", "notes": ""}, {"name": "№10 New York Post и Betr", "start": "2026-12-21", "lang": "EN, US", "offer": "Социальное казино", "aud": "Молодая аудитория блогера и таблоида", "visual": "Вид газетной статьи с лицом блогера. До 100 обратно при проигрыше", "hook": "Your First Day Is Covered", "cta": "Узнать стоимость", "link": "https://www.facebook.com/ads/library/?id=1211762191177004", "notes": ""}];
+try { const v = localStorage.getItem(KEY); data = v === null ? SEED : JSON.parse(v); } catch(e) { data = SEED; }
+
+function saveAudit(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function daysRunning(dstr){
+  if(!dstr) return null;
+  const d = new Date(dstr);
+  if(isNaN(d)) return null;
+  const diff = Math.floor((Date.now() - d.getTime()) / 864e5);
+  return diff >= 0 ? diff : null;
+}
+
+function esc(s){ const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML.replace(/"/g, '&quot;'); }
+
+function render(){
+  const box = $('#auditList');
+  if(!data.length){ box.innerHTML = '<div class="empty">Пока пусто — добавь первый крео из Facebook Ad Library</div>'; return; }
+  box.innerHTML = data.map((o, i) => {
+    const d = daysRunning(o.start);
+    const meta = [o.lang, o.offer].filter(Boolean).join(' · ');
+    const live = d !== null ? `<div class="row"><span>В ротации:</span> ${d} дн. ${d >= 14 ? '🔥' : d >= 7 ? '— живёт хорошо' : d >= 3 ? '— в тесте' : '— свежий'}</div>` : '';
+    const link = /^https?:\/\//i.test(o.link || '') ? `<div class="row"><span>Ссылка:</span> <a href="${esc(o.link)}" target="_blank" rel="noopener">Ad Library</a></div>` : '';
+    return `<div class="entry">
+      <button class="del" aria-label="Удалить" data-i="${i}">✕</button>
+      <b>${esc(o.name) || 'Без названия'}</b>
+      ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}
+      ${live}
+      ${o.aud ? `<div class="row"><span>ЦА:</span> ${esc(o.aud)}</div>` : ''}
+      ${o.visual ? `<div class="row"><span>Визуал:</span> ${esc(o.visual)}</div>` : ''}
+      ${o.hook ? `<div class="row"><span>Hook:</span> ${esc(o.hook)}</div>` : ''}
+      ${o.cta ? `<div class="row"><span>CTA:</span> ${esc(o.cta)}</div>` : ''}
+      ${link}
+      ${o.notes ? `<div class="row"><span>Примечание:</span> ${esc(o.notes)}</div>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => {
+    data.splice(+b.dataset.i, 1); saveAudit(); render();
+  }));
+}
+
+$('#addBtn').addEventListener('click', () => {
+  const g = id => $(id).value.trim();
+  const o = { name: g('#f-name'), start: g('#f-start'), lang: g('#f-lang'), offer: g('#f-offer'),
+    aud: g('#f-aud'), visual: g('#f-visual'), hook: g('#f-hook'), cta: g('#f-cta'),
+    link: g('#f-link'), notes: g('#f-notes') };
+  if(!o.name && !o.offer) return;
+  data.unshift(o); saveAudit(); render();
+  ['#f-name','#f-lang','#f-offer','#f-aud','#f-visual','#f-hook','#f-cta','#f-link','#f-notes'].forEach(s => $(s).value = '');
+});
+render();
+
+/* ---------- автосохранение заметок ---------- */
+function bindSaver(ids, key, indicator){
+  const load = () => {
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) {}
+    ids.forEach(id => { const el = $(id); if(el && st[id] !== undefined) el.value = st[id]; });
+  };
+  let t;
+  ids.forEach(id => {
+    const el = $(id);
+    if(!el) return;
+    el.addEventListener('input', () => {
+      let st = {};
+      try { st = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) {}
+      st[id] = el.value;
+      localStorage.setItem(key, JSON.stringify(st));
+      clearTimeout(t);
+      $(indicator).textContent = 'Сохранено ✓';
+      t = setTimeout(() => $(indicator).textContent = '', 1500);
+    });
+  });
+  load();
+}
+bindSaver(['#p1','#p2','#p3'], 'adaudit_pat', '#savedPat');
+bindSaver(['#c1-concept','#c1-hook','#c1-visual','#c1-text','#c1-head','#c1-cta',
+           '#c2-hole','#c2-concept','#c2-hook','#c2-visual','#c2-head','#c2-cta'],
+          'adaudit_creo_text', '#savedCreo');
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

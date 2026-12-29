@@ -1,0 +1,36 @@
+const KEY='halftime',base={coins:1000,played:0,won:0,done:[],limit:20,spent:0};
+let S={...base};try{S={...base,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const $=s=>document.querySelector(s),V=$('#view');
+const prob=o=>o<0?-o/(-o+100):100/(o+100),profit=(o,b)=>Math.round(o<0?b*100/-o:b*o/100),fmt=o=>(o>0?'+':'\u2212')+Math.abs(o);
+const GAMES=[['Harbor Foxes',-110,'Mesa Comets',-110],['River Kings',-180,'Pine City Owls',150],['Lakeside Bolts',220,'Iron Bay Rams',-270],['Summit Hawks',-135,'Delta Pilots',115]];
+const LESSONS=[
+['What does \u2212110 mean?','A minus number is what you stake to profit 100. At \u2212110 you stake 110 to profit 100.','At \u2212200, what stake profits 100?',['50','100','200'],2],
+['What does +150 mean?','A plus number is your profit on a stake of 100. At +150, a stake of 100 profits 150.','At +300, a stake of 10 profits\u2026',['3','30','300'],1],
+['Odds hide a probability','For minus odds, divide the number by itself plus 100. So \u2212110 is 110 / 210, about 52%.','How often must \u2212110 win to break even?',['About 48%','Exactly 50%','About 52%'],2],
+['Where the house edge sits','Two sides at \u2212110 add up to about 105%, not 100%. The extra is the bookmaker margin.','Who gains from that extra 5%?',['The bettor','The bookmaker','Nobody'],1]];
+let gi=0,pick=null,installEvt=null;
+const views={
+home(){V.innerHTML=`<h1>Learn the odds before you risk a dollar.</h1><p class="mute">Practice coins only. You cannot deposit, withdraw or win prizes here.</p>
+<div class="card"><h2>${S.done.length} of ${LESSONS.length} lessons done</h2><div class="bar"><i style="width:${S.done.length/LESSONS.length*100}%"></i></div><a class="btn" href="#learn">${S.done.length===LESSONS.length?'Review lessons':'Continue learning'}</a></div>
+<div class="card"><h2>Try a practice pick</h2><p class="mute">Made-up teams, realistic prices. See what a price is worth over many tries.</p><a class="btn" href="#practice">Open practice</a></div>`},
+practice(){const g=GAMES[gi];V.innerHTML=`<h1>Practice pick</h1><p class="mute">Fictional matchup, simulated result.</p><div class="two">${[0,2].map(i=>`<button class="alt" data-p="${i}" aria-pressed="${pick===i}">${g[i]}<span class="odds">${fmt(g[i+1])}</span></button>`).join('')}</div>
+<div class="card"><label for="st">Stake: <b id="sv">50</b> coins</label><input id="st" type="range" min="10" max="${Math.max(10,Math.min(200,S.coins))}" step="10" value="50"><p id="info" class="mute">Choose a side to see its break-even rate.</p></div><button id="go" disabled>Simulate result</button><div id="res" role="status"></div>`;
+const upd=()=>{const b=+$('#st').value;$('#sv').textContent=b;if(pick!==null){const o=g[pick+1];$('#info').textContent=`A win profits ${profit(o,b)} coins. This price needs to win ${Math.round(prob(o)*100)}% of the time to break even.`;$('#go').disabled=S.coins<b}};
+$('#st').oninput=upd;V.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{pick=+x.dataset.p;V.querySelectorAll('[data-p]').forEach(y=>y.setAttribute('aria-pressed',y===x));upd()});upd();
+$('#go').onclick=()=>{const b=+$('#st').value,o=g[pick+1],fair=prob(o)/(prob(g[1])+prob(g[3])),win=Math.random()<fair;S.played++;if(win){S.won++;S.coins+=profit(o,b)}else S.coins-=b;save();head();
+$('#res').innerHTML=`<div class="card"><h2 class="${win?'good':'bad'}">${win?`Won ${profit(o,b)} coins`:`Lost ${b} coins`}</h2><p>True chance in this simulation: ${Math.round(fair*100)}%. The price asked for ${Math.round(prob(o)*100)}%. That gap is the margin.</p><button id="nx">Next matchup</button></div>`;$('#go').disabled=true;V.querySelectorAll('[data-p]').forEach(x=>x.disabled=true);$('#st').disabled=true;
+$('#nx').onclick=()=>{gi=(gi+1)%GAMES.length;pick=null;if(S.coins<10)S.coins=1000;save();head();views.practice()}}},
+learn(){V.innerHTML='<h1>Odds in four lessons</h1>'+LESSONS.map((l,i)=>`<section class="card"><h2>${l[0]} ${S.done.includes(i)?'<span class="good small">Done</span>':''}</h2><p>${l[1]}</p><p><b>${l[2]}</b></p>${l[3].map((a,j)=>`<button class="alt" data-l="${i}" data-a="${j}">${a}</button>`).join('')}<p role="status" id="q${i}"></p></section>`).join('');
+V.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{const i=+x.dataset.l,ok=+x.dataset.a===LESSONS[i][4],q=$('#q'+i);q.className=ok?'good':'bad';q.textContent=ok?'Correct. Lesson done.':'Not quite. Read the rule above and try again.';if(ok&&!S.done.includes(i)){S.done.push(i);save()}})},
+plan(){const pc=S.limit?Math.min(100,S.spent/S.limit*100):0,over=S.spent>=S.limit;V.innerHTML=`<h1>Set a limit first</h1><p class="mute">If you ever bet for real, decide the weekly amount before you start. This is a private note on your phone.</p>
+<form class="card" id="f"><label>Weekly limit, $<input name="limit" type="number" min="0" max="10000" inputmode="numeric" value="${S.limit}" required></label><br><br><label>Spent this week, $<input name="spent" type="number" min="0" max="10000" inputmode="numeric" value="${S.spent}" required></label><button>Save plan</button></form>
+<div class="card ${over?'over':''}"><h2>$${S.spent} of $${S.limit} used</h2><div class="bar ${over?'over':''}"><i style="width:${pc}%"></i></div><p>${over?'<b class="bad">Limit reached. Stop for this week.</b>':'You are inside your limit.'}</p></div><p class="small">Need to talk to someone? In the US, call <a style="color:inherit" href="tel:18006973738">1-800-MY-RESET</a>, free and confidential.</p>`;
+$('#f').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);S.limit=+d.get('limit');S.spent=+d.get('spent');save();views.plan()}},
+me(){const inst=matchMedia('(display-mode: standalone)').matches;V.innerHTML=`<h1>Your progress</h1><div class="card"><p>Picks simulated: <b>${S.played}</b></p><p>Picks won: <b>${S.won}</b></p><p>Coins: <b>${S.coins}</b></p><p>Lessons: <b>${S.done.length} of ${LESSONS.length}</b></p></div>
+<div class="card"><h2>${inst?'Installed on this phone':'Add to home screen'}</h2>${inst?'<p>The app works offline.</p>':'<p class="mute">On Android, open the Chrome menu and choose Install app, or use the button when it is active.</p><button id="in" '+(installEvt?'':'disabled')+'>Install app</button>'}</div><button class="alt" id="rs">Reset progress</button><p class="small mute">Demo project. Adults only. All teams are fictional. Data stays on this device.</p>`;
+if($('#in'))$('#in').onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;views.me()};let armed=0;$('#rs').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';return}S={...base,done:[]};save();head();views.me()}}};
+const head=()=>$('#coins').textContent=S.coins.toLocaleString('en-US')+' coins';
+const go=()=>{const k=views[location.hash.slice(1)]?location.hash.slice(1):'home';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));head();views[k]();scrollTo(0,0)};
+addEventListener('hashchange',go);addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(location.hash==='#me')views.me()});addEventListener('appinstalled',()=>{installEvt=null;go()});
+go();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');

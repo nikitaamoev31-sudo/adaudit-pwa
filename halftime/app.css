@@ -1,0 +1,12 @@
+*{box-sizing:border-box}:root{--bg:#10231c;--card:#1a3329;--line:#31503f;--ink:#f3efe0;--mute:#adc0b2;--hot:#ffb43a;--red:#ff8f76}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;min-height:100dvh}
+header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+#coins{font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:auto;padding:22px 20px 110px;outline:0}h1{font-size:32px;line-height:1.12;margin:0 0 10px;letter-spacing:-.02em}h2{font-size:19px;margin:0 0 6px}p{margin:0 0 14px}.mute{color:var(--mute)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+button,.btn{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--hot);color:#241600;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;padding:15px;cursor:pointer;margin:10px 0}
+button.alt{background:transparent;color:var(--ink);border:1px solid #5b7c69}button:disabled{opacity:.45}button[aria-pressed=true]{border:2px solid var(--hot);background:#2b4335}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.odds{display:block;font-size:26px;margin-top:4px}
+input{width:100%;font:inherit;color:var(--ink);background:#0b1914;border:1px solid #5b7c69;border-radius:10px;padding:12px}input[type=range]{padding:0;accent-color:var(--hot);height:36px}
+nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:#0b1914;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{color:var(--mute);text-decoration:none;text-align:center;padding:18px 2px;font-size:14px;border-top:3px solid transparent}nav a[aria-current]{color:var(--ink);font-weight:700;border-color:var(--hot)}
+.bar{height:12px;border-radius:6px;background:#0b1914;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--hot)}.over i{background:var(--red)}.bad{color:var(--red)}.good{color:#9be28f}
